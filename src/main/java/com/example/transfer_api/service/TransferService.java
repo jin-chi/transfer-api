@@ -1,4 +1,4 @@
-package com.example.transfer_api;
+package com.example.transfer_api.service;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
