@@ -18,7 +18,7 @@ public record TransferRequestDto(
 {
 
         @AssertTrue(message = "送金元と送金先に同じ口座を指定できません")
-        private boolean isIdValid() {
+        public boolean isDifferentAccount() {
             if (fromAccountId == null || toAccountId == null) return true;
             return !fromAccountId.equals(toAccountId);
         }
