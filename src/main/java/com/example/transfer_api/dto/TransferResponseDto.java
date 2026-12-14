@@ -10,7 +10,7 @@ public record TransferResponseDto(
         Long fromAccountId,
         String fromAccountNumber,
         Long toAccountId,
-        String toAccountNumer,
+        String toAccountNumber,
         Long amount,
         TransferStatus status,
         LocalDateTime executedAt,
