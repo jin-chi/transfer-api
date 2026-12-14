@@ -33,7 +33,7 @@ public class TransferService {
         return TransferResponseDto.from(transfer);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = InsufficientBalanceException.class)
     public TransferResponseDto registerTransfer(TransferRequestDto req) {
 
         Long fromAccountId = req.fromAccountId();
@@ -63,7 +63,7 @@ public class TransferService {
         }
 
         fromAccount.setBalance(fromAccount.getBalance() - req.amount());
-        toAccount.setBalance(secondAccount.getBalance() + req.amount());
+        toAccount.setBalance(toAccount.getBalance() + req.amount());
 
         Transfer transfer = transferRepository.save(Transfer.builder()
                 .fromAccount(fromAccount)
