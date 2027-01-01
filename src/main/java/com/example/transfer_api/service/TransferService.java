@@ -3,11 +3,16 @@ package com.example.transfer_api.service;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.transfer_api.dto.PageResponse;
 import com.example.transfer_api.dto.TransferRequestDto;
 import com.example.transfer_api.dto.TransferResponseDto;
+import com.example.transfer_api.dto.TransferSearchRequest;
 import com.example.transfer_api.entity.Account;
 import com.example.transfer_api.entity.Transfer;
 import com.example.transfer_api.entity.TransferStatus;
@@ -16,6 +21,7 @@ import com.example.transfer_api.exception.InsufficientBalanceException;
 import com.example.transfer_api.exception.TransferNotFoundException;
 import com.example.transfer_api.repository.AccountRepository;
 import com.example.transfer_api.repository.TransferRepository;
+import com.example.transfer_api.repository.TransferSpecifications;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +32,19 @@ public class TransferService {
 
     private final TransferRepository transferRepository;
     private final AccountRepository accountRepository;
+
+    public PageResponse<TransferResponseDto> searchTransfers(TransferSearchRequest req, Pageable pageable) {
+        Specification<Transfer> spec = TransferSpecifications.hasAccountId(req.accountId())
+                .and(TransferSpecifications.hasStatus(req.status()))
+                .and(TransferSpecifications.executedFromGreaterThanOrEqual(req.executedFrom()))
+                .and(TransferSpecifications.executedToLessThan(req.executedTo()))
+                .and(TransferSpecifications.minAmountGreaterThanOrEqual(req.minAmount()))
+                .and(TransferSpecifications.maxAmountLessThanOrEqual(req.maxAmount()));
+
+        Page<Transfer> page = transferRepository.findAll(spec, pageable);
+
+        return PageResponse.from(page.map(TransferResponseDto::from));
+    }
 
     public TransferResponseDto getTransfer(Long id) {
         Transfer transfer = transferRepository.findById(id)
